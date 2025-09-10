@@ -1,0 +1,45 @@
+{
+  "name": "@package/drizzle-flshop",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "check-types": "tsc --noEmit",
+    "drizzle:generate": "pnpm drizzle-kit generate",
+    "drizzle:push": "pnpm drizzle-kit push",
+    "drizzle:studio": "pnpm drizzle-kit studio"
+  },
+  "dependencies": {
+    "pg": "^8.15.6",
+    "drizzle-zod": "^0.7.1",
+    "@package/env": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.10.9",
+    "typescript": "^5.3.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./db": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js",
+      "require": "./dist/schema/index.js"
+    },
+    "./orm": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    }
+  }
+}

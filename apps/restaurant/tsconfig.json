@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx",
+    "rootDir": "./src",
+    "module": "CommonJS",
+    "types": ["node"],
+    "outDir": "./dist",
+  },
+  "include": ["src", "hub.config.ts"]
+}

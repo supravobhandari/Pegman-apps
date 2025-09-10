@@ -1,0 +1,43 @@
+{
+  "name": "pegman-monorepo",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types",
+    "drizzle:generate:restaurant": "pnpm -w -F @package/drizzle-restaurant run drizzle:generate",
+    "drizzle:push:restaurant": "pnpm -w -F @package/drizzle-restaurant run drizzle:push",
+    "drizzle:studio:restaurant": "pnpm -w -F @package/drizzle-restaurant run drizzle:studio",
+    "drizzle:generate:flshop": "pnpm -w -F @package/drizzle-flshop run drizzle:generate",
+    "drizzle:push:flshop": "pnpm -w -F @package/drizzle-flshop run drizzle:push",
+    "drizzle:studio:flshop": "pnpm -w -F @package/drizzle-flshop run drizzle:studio"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.43.1",
+    "pg": "^8.15.6",
+    "@types/pg": "^8.15.1",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.6",
+    "typescript": "5.9.2",
+    "@types/node": "^20.0.0",
+    "drizzle-kit": "^0.31.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "drizzle-orm": "^0.43.1"
+    }
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
