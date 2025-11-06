@@ -13,6 +13,7 @@ const router = createRouter<AppBindings>()
     .openapi(routes.modifyOutletTimingSlotSchema, handler.updateOutletTimingSlot)
     .openapi(routes.createOutletSchema, handler.createOutlet)
     .openapi(routes.getOutletSchemaById, handler.getOutletById)
+    .openapi(routes.listOutletsSchema, handler.listOutlets)
     .openapi(routes.verifyOutletSchema, handler.verifyOutlet)
 
 export default router;

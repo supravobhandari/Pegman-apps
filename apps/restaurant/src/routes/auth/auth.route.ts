@@ -8,29 +8,28 @@ import protect from "../../middlewares/protect";
 
 const { ownerOtpSchema, selectOtpSchema, ownerResponseSchema } = schema
 
-// Owner generate otp
-export const generateOtp = createRoute({
+// Send OTP
+export const sendOtp = createRoute({
     tags: ["auth"],
-    path: "/generate-otp",
+    path: "/auth/send-otp",
     method: "post",
     request: {
         body: jsonContent(
             z.object({
-                mobile_number: z.string().min(10).max(10),
-                login: z.boolean().default(true)
+                mobile: z.string().min(10).max(10)
             }),
-            "Generate OTP request"
+            "Send OTP request"
         ),
     },
     responses: {
         [HttpStatusCode.OK]: jsonContent(
-            createMessageObjectSchema("Otp sent successfully"),
-            "Otp sent successfully"
+            createMessageObjectSchema("OTP sent successfully"),
+            "OTP sent successfully"
         ),
         [HttpStatusCode.UNPROCESSABLE_ENTITY]: jsonContent(
             createErrorSchema(
                 z.object({
-                    mobile_number: z.string().min(10).max(10),
+                    mobile: z.string().min(10).max(10),
                 })
             ),
             "Validation error",
@@ -67,13 +66,19 @@ export const signup = createRoute({
     }
 })
 
-// Owner login
-export const login = createRoute({
+// Verify OTP
+export const verifyOtp = createRoute({
     tags: ["auth"],
-    path: "/login",
+    path: "/auth/verify-otp",
     method: "post",
     request: {
-        body: jsonContent(selectOtpSchema, "Login request"),
+        body: jsonContent(
+            z.object({
+                mobile: z.string().min(10).max(10),
+                otp: z.string().min(6).max(6)
+            }),
+            "Verify OTP request"
+        ),
     },
     responses: {
         [HttpStatusCode.OK]: jsonContent(
@@ -81,12 +86,17 @@ export const login = createRoute({
             "Login success"
         ),
         [HttpStatusCode.UNPROCESSABLE_ENTITY]: jsonContent(
-            createErrorSchema(ownerOtpSchema),
+            createErrorSchema(
+                z.object({
+                    mobile: z.string().min(10).max(10),
+                    otp: z.string().min(6).max(6)
+                })
+            ),
             "Validation error",
         ),
         [HttpStatusCode.BAD_REQUEST]: jsonContent(
-            createMessageObjectSchema("Otp is invalid"),
-            "Otp error",
+            createMessageObjectSchema("Invalid OTP"),
+            "OTP error",
         ),
         [HttpStatusCode.NOT_FOUND]: jsonContent(
             createMessageObjectSchema("User not found"),
@@ -114,6 +124,6 @@ export const protectedRoute = createRoute({
 })
 
 export type SignupRoute = typeof signup;
-export type LoginRoute = typeof login;
+export type SendOtpRoute = typeof sendOtp;
+export type VerifyOtpRoute = typeof verifyOtp;
 export type ProtectedRoute = typeof protectedRoute;
-export type GenerateOtpRoute = typeof generateOtp;

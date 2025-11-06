@@ -1,7 +1,8 @@
 import * as HttpStatusCode from "stoker/http-status-codes"
 import { AppRouteHandler } from "../../types";
-import { CreateInfinityPassSchema, GetInfinityPassByIdSchema } from "./infinity-pass.route";
+import { CreateInfinityPassSchema, GetInfinityPassByIdSchema, ListInfinityPassesSchema } from "./infinity-pass.route";
 import { db, schema } from "@package/drizzle-restaurant";
+import getAuthUser from "../../helpers/auth-user";
 
 const { infinityPass, outlet } = schema
 
@@ -104,4 +105,33 @@ export const getInfinityPassById: AppRouteHandler<GetInfinityPassByIdSchema> = a
     }
 
     return c.json(response, HttpStatusCode.OK)
+}
+
+export const listInfinityPasses: AppRouteHandler<ListInfinityPassesSchema> = async (c) => {
+    const user = await getAuthUser(c);
+
+    // Get all outlets owned by the user
+    const userOutlets = await db.query.outlet.findMany({
+        where: (outlet, { eq }) => eq(outlet.ownerId, user.id),
+        columns: {
+            infinityPassId: true,
+        }
+    });
+
+    // Collect all unique infinity pass IDs
+    const infinityPassIds = userOutlets
+        .map(outlet => outlet.infinityPassId)
+        .filter((id): id is string => id !== null);
+
+    // Fetch all infinity passes
+    const infinityPasses = await db.query.infinityPass.findMany({
+        where: (infinityPass, { inArray }) => inArray(infinityPass.id, infinityPassIds),
+    });
+
+    const response = {
+        message: "Infinity passes fetched successfully",
+        data: infinityPasses
+    };
+
+    return c.json(response, HttpStatusCode.OK);
 }

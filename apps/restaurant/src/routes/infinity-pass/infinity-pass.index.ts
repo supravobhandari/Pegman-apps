@@ -6,6 +6,7 @@ import { AppBindings } from "../../types";
 const router = createRouter<AppBindings>()
     .openapi(routes.createInfinityPassSchema, handler.createInfinityPass)
     .openapi(routes.getInfinityPassByIdSchema, handler.getInfinityPassById)
+    .openapi(routes.listInfinityPassesSchema, handler.listInfinityPasses)
 
 
 export default router;

@@ -5,9 +5,9 @@ import * as routes from "./auth.route";
 import { AppBindings, BaseBindings } from "../../types";
 
 const router = createRouter<BaseBindings>()
-    .openapi(routes.generateOtp, handlers.generateOtp)
+    .openapi(routes.sendOtp, handlers.sendOtp)
     .openapi(routes.signup, handlers.signup)
-    .openapi(routes.login, handlers.login)
+    .openapi(routes.verifyOtp, handlers.verifyOtp)
 
 export const protectedRouter = createRouter<AppBindings>()
     .openapi(routes.protectedRoute, handlers.protectedRoute);

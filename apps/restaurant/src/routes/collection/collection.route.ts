@@ -144,6 +144,25 @@ export const getCollectionByOutletIdSchema = createRoute({
     }
 })
 
+export const listCollectionsSchema = createRoute({
+    tags: ["collection"],
+    method: "get",
+    path: "/collections",
+    middleware: [protect],
+    responses: {
+        [HttpStatusCode.OK]: jsonContent(
+            z.object({
+                message: z.string(),
+                data: z.array(selectOutletCollectionSchema.extend({
+                    liquors: z.array(selectLiquorSchema).optional(),
+                })),
+            }),
+            "Collections List"
+        ),
+    }
+})
+
 export type CreateCollectionSchema = typeof createCollectionSchema
 export type UpdateOutletWithCollectionsSchema = typeof updateOutletWithCollectionsSchema
 export type GetCollectionByOutletIdSchema = typeof getCollectionByOutletIdSchema
+export type ListCollectionsSchema = typeof listCollectionsSchema

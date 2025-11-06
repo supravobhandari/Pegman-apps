@@ -339,6 +339,26 @@ export const verifyOutletSchema = createRoute({
     }
 })
 
+export const listOutletsSchema = createRoute({
+    tags: ["outlet"],
+    method: "get",
+    path: "/outlets",
+    middleware: [protect],
+    request: {
+        query: OutletQuerySchema,
+    },
+    responses: {
+        [HttpStatusCode.OK]: jsonContent(
+            z.array(outletResponseSchemaWithRelations),
+            "Outlets List"
+        ),
+        [HttpStatusCode.UNPROCESSABLE_ENTITY]: jsonContent(
+            createErrorSchema(OutletQuerySchema),
+            "Validation error"
+        )
+    }
+})
+
 export type CreateOutletLegalDocumentsSchema = typeof createOutletLegalDocumentsSchema;
 export type UpdateOutletLegalDocumentsSchema = typeof updateOutletLegalDocumentsSchema;
 export type CreateOutletDetailsSchema = typeof createOutletDetailsSchema;
@@ -349,3 +369,4 @@ export type GetOutletSchemaById = typeof getOutletSchemaById;
 export type VerifyOutletSchema = typeof verifyOutletSchema;
 export type AddOutletTimingSlotSchema = typeof addOutletTimingSlotSchema;
 export type UpdateOutletTimingSlotSchema = typeof modifyOutletTimingSlotSchema;
+export type ListOutletsSchema = typeof listOutletsSchema;

@@ -8,4 +8,5 @@ const router = createRouter<AppBindings>()
    .openapi(routes.createCollectionSchema, handlers.createCollection)
    .openapi(routes.updateOutletWithCollectionsSchema, handlers.updateOutletWithCollections)
    .openapi(routes.getCollectionByOutletIdSchema, handlers.getCollectionByOutletId)
+   .openapi(routes.listCollectionsSchema, handlers.listCollections)
 export default router;

@@ -1,8 +1,9 @@
 import * as HttpStatusCode from "stoker/http-status-codes"
 import { eq } from "drizzle-orm";
 import { AppRouteHandler } from "../../types";
-import { CreateCollectionSchema, UpdateOutletWithCollectionsSchema, GetCollectionByOutletIdSchema } from "./collection.route";
+import { CreateCollectionSchema, UpdateOutletWithCollectionsSchema, GetCollectionByOutletIdSchema, ListCollectionsSchema } from "./collection.route";
 import { schema,db } from "@package/drizzle-restaurant";
+import getAuthUser from "../../helpers/auth-user";
 
 const {collection, liquor, outlet} = schema
 
@@ -269,4 +270,41 @@ export const getCollectionByOutletId: AppRouteHandler<GetCollectionByOutletIdSch
         }
     }
     return c.json(response, HttpStatusCode.OK)
+}
+
+export const listCollections: AppRouteHandler<ListCollectionsSchema> = async (c) => {
+    const user = await getAuthUser(c);
+
+    // Get all outlets owned by the user
+    const userOutlets = await db.query.outlet.findMany({
+        where: (outlet, { eq }) => eq(outlet.ownerId, user.id),
+        columns: {
+            goldCollectionId: true,
+            silverCollectionId: true,
+            crystalCollectionId: true,
+        }
+    });
+
+    // Collect all unique collection IDs
+    const collectionIds = new Set<string>();
+    userOutlets.forEach(outlet => {
+        if (outlet.goldCollectionId) collectionIds.add(outlet.goldCollectionId);
+        if (outlet.silverCollectionId) collectionIds.add(outlet.silverCollectionId);
+        if (outlet.crystalCollectionId) collectionIds.add(outlet.crystalCollectionId);
+    });
+
+    // Fetch all collections with their liquors
+    const collections = await db.query.collection.findMany({
+        where: (collection, { inArray }) => inArray(collection.id, Array.from(collectionIds)),
+        with: {
+            liquors: true,
+        }
+    });
+
+    const response = {
+        message: "Collections fetched successfully",
+        data: collections
+    };
+
+    return c.json(response, HttpStatusCode.OK);
 }

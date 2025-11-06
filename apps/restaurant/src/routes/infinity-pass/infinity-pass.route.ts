@@ -84,5 +84,22 @@ export const getInfinityPassByIdSchema = createRoute({
     }
 })
 
+export const listInfinityPassesSchema = createRoute({
+    tags: ["infinity-pass"],
+    method: "get",
+    path: "/infinity-passes",
+    middleware: [protect],
+    responses: {
+        [HttpStatusCode.OK]: jsonContent(
+            z.object({
+                message: z.string(),
+                data: z.array(selectInfinityPassSchema),
+            }),
+            "Infinity Passes List"
+        ),
+    }
+})
+
 export type CreateInfinityPassSchema = typeof createInfinityPassSchema
 export type GetInfinityPassByIdSchema = typeof getInfinityPassByIdSchema
+export type ListInfinityPassesSchema = typeof listInfinityPassesSchema

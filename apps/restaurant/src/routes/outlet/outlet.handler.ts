@@ -2,8 +2,9 @@ import * as HttpStatusCode from "stoker/http-status-codes"
 import { eq } from "drizzle-orm";
 import { AppRouteHandler } from "../../types";
 import { schema,db } from "@package/drizzle-restaurant";
-import { CreateOutletLegalDocumentsSchema, CreateOutletDetailsSchema, CreateOutletTimingSchema, CreateOutletSchema, GetOutletSchemaById, VerifyOutletSchema, AddOutletTimingSlotSchema, UpdateOutletTimingSlotSchema, UpdateOutletDetailsSchema, UpdateOutletLegalDocumentsSchema } from "./outlet.route";
+import { CreateOutletLegalDocumentsSchema, CreateOutletDetailsSchema, CreateOutletTimingSchema, CreateOutletSchema, GetOutletSchemaById, VerifyOutletSchema, AddOutletTimingSlotSchema, UpdateOutletTimingSlotSchema, UpdateOutletDetailsSchema, UpdateOutletLegalDocumentsSchema, ListOutletsSchema } from "./outlet.route";
 import { uploadFiles } from "../../lib/storage"
+import getAuthUser from "../../helpers/auth-user";
 
 const { outlet, outletBartender, outletLegalDocument, outletManager, outletsDetails, outletTiming, outletTimingSlot } = schema
 
@@ -524,6 +525,48 @@ export const updateOutletDetails: AppRouteHandler<UpdateOutletDetailsSchema> = a
 
     // Return success response
     return c.json(resp, HttpStatusCode.OK);
+};
+
+export const listOutlets: AppRouteHandler<ListOutletsSchema> = async (c) => {
+    const { bartender, details, legalDocument, manager, timing, owner } = c.req.valid("query");
+    const user = await getAuthUser(c);
+
+    const outlets = await db.query.outlet.findMany({
+        where: (outlet, { eq }) => eq(outlet.ownerId, user.id),
+        columns: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+            isVerified: true,
+        },
+        with: {
+            bartender: bartender ? true : undefined,
+            details: details ? true : undefined,
+            legalDocument: legalDocument ? true : undefined,
+            manager: manager ? true : undefined,
+            owner: owner ? true : undefined,
+            timing: timing ? {
+                with: {
+                    slots: true
+                }
+            } : undefined,
+        }
+    });
+
+    const normalizedData = outlets.map(outletData => ({
+        ...outletData,
+        timing: outletData.timing ? {
+            ...outletData.timing,
+            slots: 'slots' in outletData.timing ? outletData.timing.slots : []
+        } : null
+    }));
+
+    const response = {
+        message: "Outlets fetched successfully",
+        data: normalizedData
+    };
+
+    return c.json(response, HttpStatusCode.OK);
 };
 
 export const updateLegalDocuments: AppRouteHandler<UpdateOutletLegalDocumentsSchema> = async (c) => {

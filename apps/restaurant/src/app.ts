@@ -7,6 +7,7 @@ import ownerRouter from "./routes/owner/owner.index";
 import outletRouter from "./routes/outlet/outlet.index";
 import collectionRouter from "./routes/collection/collection.index";
 import infinityPassRouter from "./routes/infinity-pass/infinity-pass.index";
+import ticketRouter from "./routes/ticket/ticket.index";
 // import { elasticsearchMiddleware } from "./helpers/elastic-search.js";
 
 
@@ -29,7 +30,8 @@ const routes = [
     ownerRouter,
     outletRouter,
     collectionRouter,
-    infinityPassRouter
+    infinityPassRouter,
+    ticketRouter
 ] as const;
 
 routes.forEach((route) => {

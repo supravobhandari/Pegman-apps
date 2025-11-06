@@ -1,7 +1,7 @@
 import * as HttpStatusCode from "stoker/http-status-codes"
 import { sign } from 'hono/jwt';
 import { AppRouteHandler, AuthenticatedContext, BaseRouteHandler } from "../../types";
-import { GenerateOtpRoute, LoginRoute, ProtectedRoute, SignupRoute } from "./auth.route";
+import { SendOtpRoute, VerifyOtpRoute, ProtectedRoute, SignupRoute } from "./auth.route";
 import { schema, db } from "@package/drizzle-restaurant";
 import env from "@package/env";
 import getAuthUser from "../../helpers/auth-user";
@@ -9,17 +9,11 @@ import { redisGet, redisSet } from "../../helpers/redis";
 
 const { owner } = schema
 
-export const generateOtp: BaseRouteHandler<GenerateOtpRoute> = async (c) => {
-    const { mobile_number, login } = c.req.valid('json')
+export const sendOtp: BaseRouteHandler<SendOtpRoute> = async (c) => {
+    const { mobile } = c.req.valid('json')
     const otp = Math.floor(100000 + Math.random() * 900000);
 
-    let key;
-    if (login) {
-        key = `login:${mobile_number}`
-    } else {
-        key = `register:${mobile_number}`
-    }
-
+    const key = `otp:${mobile}`
 
     console.log(otp)
     await redisSet(key, otp.toString())
@@ -62,11 +56,11 @@ export const signup: BaseRouteHandler<SignupRoute> = async (c) => {
     return c.json(response, HttpStatusCode.CREATED)
 }
 
-export const login: BaseRouteHandler<LoginRoute> = async (c) => {
+export const verifyOtp: BaseRouteHandler<VerifyOtpRoute> = async (c) => {
     const user = c.req.valid('json')
-    const { mobileNumber, otp: sentOtp } = user;
+    const { mobile, otp: sentOtp } = user;
 
-    const key = `login:${mobileNumber}`
+    const key = `otp:${mobile}`
     const otp = await redisGet(key)
 
     const mockOtp = otp || "999999"
@@ -76,13 +70,15 @@ export const login: BaseRouteHandler<LoginRoute> = async (c) => {
         return c.json({ message: "Invalid OTP" }, HttpStatusCode.BAD_REQUEST)
     }
 
-    // Find the user by email
-    const existingUser = await db.query.owner.findFirst({
-        where: (owner, { eq }) => eq(owner.mobileNumber, mobileNumber)
+    // Find the user by mobile number
+    let existingUser = await db.query.owner.findFirst({
+        where: (owner, { eq }) => eq(owner.mobileNumber, mobile)
     })
 
+    // If user doesn't exist, create a new one
     if (!existingUser) {
-        return c.json({ message: "Email not found" }, HttpStatusCode.NOT_FOUND)
+        const [inserted] = await db.insert(owner).values({ mobileNumber: mobile }).returning()
+        existingUser = inserted
     }
 
     // JWT token generation 
